@@ -7,8 +7,7 @@
   const products = [
     ['Granaatappels', '€ 1,99 per kg', 'promo-01-granaatappels.jpg'],
     ['Mis Anadolu rode linzen', '€ 1,99 per stuk · 1000 g', 'promo-02-rode-linzen.jpg'],
-    ['Gesas Petitbeurre & Finger', '€ 1,99 per stuk · 700 g', 'promo-03-gesas-biscuits.jpg'],
-    ['Eti Tutku', '€ 1,49 per stuk · 160 g', 'promo-03-gesas-biscuits.jpg'],
+    ['Gesas Petitbeurre & Finger · Eti Tutku', '€ 1,99 per stuk · 700 g / € 1,49 per stuk · 160 g', 'promo-03-gesas-biscuits.jpg'],
     ['Mr. Milk Böreklik & White Combi', '€ 1,99 per stuk · 800 g', 'promo-04-mr-milk-boreklik-white-combi.jpg'],
     ['Hocaoğlu Ayran & Ayran', '€ 3,99 per pak 10 × 250 ml · € 5,99 per pak 20 stuks', 'promo-05-hocaoglu-ayran.jpg'],
     ['Lamshals', '€ 11,99 per kg', 'promo-06-lamshals.jpg'],
