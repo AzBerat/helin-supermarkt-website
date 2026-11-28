@@ -818,14 +818,18 @@ document.addEventListener('DOMContentLoaded', async function() {
         else start();
       })();
     <` + `/script>`;
-    // Weekpromo 16–22 November 2026: acties.js shows it until its end date.
-    template = template.replace(/<\/body>/i, helinImagePatch + '<link rel="stylesheet" href="/assets/acties.css?v=20261117b"><script src="/assets/acties.js?v=20261117b"><\/script></body>');
+    // No current promotion: keep the permanent assortment, but do not expose
+    // the old featured-products section or load the expired weekpromo posters.
+    template = template.replace('["navPromos", "#promoties"],', '')
+      .replace(/<\/body>/i, helinImagePatch + '</body>');
 
     // Parse the template and swap the root element. Scripts inserted via
     // DOMParser/replaceWith are inert per spec — re-create each with
     // createElement so they execute, awaiting onload for src scripts to
     // preserve ordering (React before ReactDOM before Babel before text/babel).
     const doc = new DOMParser().parseFromString(template, 'text/html');
+    doc.getElementById('promoties')?.remove();
+    doc.querySelectorAll('a[href="#promoties"]').forEach(link => link.remove());
     document.documentElement.replaceWith(doc.documentElement);
 
     // Resolve page-frame markers: mint this document's own blob for each
