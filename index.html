@@ -233,22 +233,6 @@ document.addEventListener('DOMContentLoaded', async function() {
       .replaceAll('promo: p.promo', 'promo: false')
       .replaceAll('discount: p.promo', 'discount: ""')
       .replace(/<span style="position:absolute;top:10px;left:10px;[^>]+>\{\{ p\.discount \}\}<\/span>/g, '')
-      .replaceAll('navPromos: "Promoties"', 'navPromos: "Uitgelicht"')
-      .replaceAll('ctaPromos: "Bekijk promoties"', 'ctaPromos: "Bekijk uitgelichte producten"')
-      .replaceAll('promoTag: "PROMOTIES", promoTitle: "Deze week in promotie"', 'promoTag: "UITGELICHT", promoTitle: "Producten in de kijker"')
-      .replaceAll('promoPeriod: "Geldig t.e.m. zondag", promoNote: "Zolang de voorraad strekt", promoValid: "Deze week"', 'promoPeriod: "Selectie uit ons assortiment", promoNote: "Prijs en beschikbaarheid in de winkel", promoValid: "Bekijk product"')
-      .replaceAll('navPromos: "Kampanyalar"', 'navPromos: "Öne çıkanlar"')
-      .replaceAll('ctaPromos: "Bu haftanın kampanyaları"', 'ctaPromos: "Öne çıkan ürünler"')
-      .replaceAll('promoTag: "KAMPANYALAR", promoTitle: "Bu hafta kampanyada"', 'promoTag: "ÖNE ÇIKANLAR", promoTitle: "Öne çıkan ürünler"')
-      .replaceAll('promoPeriod: "Pazar gününe kadar geçerli", promoNote: "Stoklarla sınırlıdır", promoValid: "Bu hafta"', 'promoPeriod: "Ürün yelpazemizden seçki", promoNote: "Fiyat ve stok mağazada", promoValid: "Ürünü görüntüle"')
-      .replaceAll('navPromos: "Fırsatlar"', 'navPromos: "Öne çıkanlar"')
-      .replaceAll('ctaPromos: "Fırsatlara bakın"', 'ctaPromos: "Öne çıkan ürünler"')
-      .replaceAll('promoTag: "FIRSATLAR", promoTitle: "Bu hafta indirimde"', 'promoTag: "ÖNE ÇIKANLAR", promoTitle: "Öne çıkan ürünler"')
-      .replaceAll('promoPeriod: "Pazar gününe kadar geçerli", promoNote: "Stoklar tükenene kadar", promoValid: "Bu hafta"', 'promoPeriod: "Ürün yelpazemizden seçki", promoNote: "Fiyat ve stok mağazada", promoValid: "Ürünü görüntüle"')
-      .replaceAll('navPromos: "Deals"', 'navPromos: "Featured"')
-      .replaceAll('ctaPromos: "See this week\'s deals"', 'ctaPromos: "See featured products"')
-      .replaceAll('promoTag: "DEALS", promoTitle: "On promotion this week"', 'promoTag: "FEATURED", promoTitle: "Featured products"')
-      .replaceAll('promoPeriod: "Valid through Sunday", promoNote: "While stocks last", promoValid: "This week"', 'promoPeriod: "Selected from our range", promoNote: "Price and availability in store", promoValid: "View product"')
       .replaceAll('Prijzen zijn demowaarden en worden in de winkel bevestigd.', 'Prijs en beschikbaarheid worden in de winkel bevestigd.')
       .replaceAll('Fiyatlar örnek değerlerdir ve mağazada teyit edilir.', 'Fiyat ve stok durumu mağazada teyit edilir.')
       .replaceAll('Prices are demo values, confirmed in store.', 'Price and availability are confirmed in store.')
@@ -818,18 +802,71 @@ document.addEventListener('DOMContentLoaded', async function() {
         else start();
       })();
     <` + `/script>`;
-    // No current promotion: keep the permanent assortment, but do not expose
-    // the old featured-products section or load the expired weekpromo posters.
-    template = template.replace('["navPromos", "#promoties"],', '')
-      .replace(/<\/body>/i, helinImagePatch + '</body>');
+    const campaignStart = Date.parse('2026-12-07T00:00:00+01:00');
+    const campaignEnd = Date.parse('2026-12-14T00:00:00+01:00');
+    const now = Date.now();
+    const campaignActive = now >= campaignStart && now < campaignEnd;
+    if (campaignActive) {
+      const campaignCards = [
+        ['01-kipfilet', 'Verse kipfilet, €5,49 per kg'],
+        ['02-tonys', 'Tony’s Chocolonely, 180 g, keuze uit 6 soorten, €2,49 per stuk'],
+        ['03-pasta', 'Mis Anadolum pasta, 500 g, €0,89 per pak'],
+        ['04-kippenvleugels', 'Kippenvleugels, €2,99 per kg'],
+        ['05-eieren', '30 verse eieren voor €4,99'],
+        ['06-lamsbout', 'Lamsbout, €12,99 per kg'],
+        ['07-mahmood-rijst', 'Mahmood rijst, 5 kg, €10,99 per zak'],
+        ['08-ege', 'Ege witte bonen of kikkererwten, €0,99 per pot'],
+        ['09-salca', 'Altad tomatenpuree, 830 g, €1,49 per stuk'],
+        ['10-mis-olie', 'Mis zonnebloemolie, 900 ml, €1,79 per stuk'],
+        ['11-un', 'Mis Anadolum tarwemeel, 1 kg, €0,69 per pak'],
+        ['12-lamsschouder', 'Lamsschouder, €13,99 per kg'],
+        ['13-kuzu-kaburga-boyun', 'Lamsribben of lamsnek, €11,99 per kg'],
+        ['14-durum', 'Mis Anadolum dürüm, 30 cm, €2,99 per pak'],
+        ['15-ayranlar', 'Hocaoğlu ayran 10 × 250 ml, €3,99 per pak. Ayran 20 stuks, €5,99 per pak.'],
+        ['16-peynirler', 'Mr. Milk Böreklik of White Combi, 800 g, €1,99 per stuk'],
+        ['17-zwarte-olijven', 'Gönül Dağı zwarte olijven, 1 kg, €2,49 per pot'],
+        ['18-coca-cola', 'Coca-Cola Original, 1,5 l, €1,99 per fles'],
+        ['19-eti-hurma', 'Eti Tea Biscuits 800 g (4 × 200 g), €2,99 per pak. Dadels 300 g, €0,99 per pak.']
+      ].map(([file, description]) => `
+        <li><img src="/assets/images/acties/2026-12-07/${file}.webp" width="768" height="960"
+          loading="lazy" decoding="async" lang="nl" alt="${description}"></li>`).join('');
+
+      template = template
+        .replace('promoPeriod: "Geldig t.e.m. zondag"', 'promoPeriod: "7–13 december 2026"')
+        .replaceAll('promoPeriod: "Pazar gününe kadar geçerli"', 'promoPeriod: "7–13 Aralık 2026"')
+        .replace('promoPeriod: "Valid through Sunday"', 'promoPeriod: "7–13 December 2026"')
+        .replace(/<section id="promoties"[\s\S]*?<\/section>/, () => `
+          <section id="promoties" aria-labelledby="weekpromo-heading">
+            <style>
+              #promoties{background:#f4ebdd;border-bottom:1px solid #e4d8c7;scroll-margin-top:96px}
+              .weekpromo-inner{max-width:1280px;margin:0 auto;padding:clamp(36px,5.5vw,76px) 24px}
+              .weekpromo-heading{margin:0 0 8px;font:700 clamp(28px,3.6vw,44px)/1.08 'Fraunces',serif;color:#17120f}
+              .weekpromo-period{margin:0 0 24px;color:#6d6154;font-size:15px}
+              .weekpromo-period strong{color:#2c2520}
+              .weekpromo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+                gap:16px;list-style:none;padding:0;margin:0}
+              .weekpromo-grid img{display:block;width:100%;height:auto;border-radius:6px}
+            </style>
+            <div class="weekpromo-inner">
+              <h2 class="weekpromo-heading" id="weekpromo-heading">{{ t.promoTitle }}</h2>
+              <p class="weekpromo-period"><strong>{{ t.promoPeriod }}</strong> · {{ t.promoNote }}</p>
+              <ul class="weekpromo-grid" role="list">${campaignCards}</ul>
+            </div>
+          </section>`);
+    } else {
+      template = template.replace('["navPromos", "#promoties"],', '');
+    }
+    template = template.replace(/<\/body>/i, helinImagePatch + '</body>');
 
     // Parse the template and swap the root element. Scripts inserted via
     // DOMParser/replaceWith are inert per spec — re-create each with
     // createElement so they execute, awaiting onload for src scripts to
     // preserve ordering (React before ReactDOM before Babel before text/babel).
     const doc = new DOMParser().parseFromString(template, 'text/html');
-    doc.getElementById('promoties')?.remove();
-    doc.querySelectorAll('a[href="#promoties"]').forEach(link => link.remove());
+    if (!campaignActive) {
+      doc.getElementById('promoties')?.remove();
+      doc.querySelectorAll('a[href="#promoties"]').forEach(link => link.remove());
+    }
     document.documentElement.replaceWith(doc.documentElement);
 
     // Resolve page-frame markers: mint this document's own blob for each
